@@ -10,7 +10,8 @@ export const profile = {
   logo: 'images/tiger_icon.png',
   heroImage: 'images/deep-ocean.jpg',
   greetingLines: [
-    "Hi! I'm Tiger. A Robotic Lover,",
+    "Hi! I'm Tiger.",
+    'A Robotic Lover,',
     'A Ping Pong Freaker,',
     'A Dream Chaser.',
   ],
