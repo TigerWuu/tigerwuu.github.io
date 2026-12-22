@@ -1,9 +1,37 @@
+import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const root = process.cwd();
 const publicDir = path.join(root, 'public');
 const srcDir = path.join(root, 'src');
+
+/**
+ * Loads the set of exact git-tracked paths under public/ so Windows
+ * case-insensitive filesystems still catch Linux/GitHub Pages mismatches.
+ */
+function loadGitTrackedPublicSet() {
+  try {
+    const out = execSync('git ls-files public/', {
+      cwd: root,
+      encoding: 'utf-8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    const list = out
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    if (list.length === 0) return null;
+    const exact = new Set(list);
+    const byLower = new Map();
+    for (const p of list) {
+      byLower.set(p.toLowerCase(), p);
+    }
+    return { exact, byLower };
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Checks whether a relative path exists under baseDir with EXACT case-sensitive
@@ -51,7 +79,8 @@ const sourceFiles = [
   path.join(root, 'index.html'),
 ];
 
-const assetPattern = /(?:\.\/|\/)?((?:images|videos|profiles|projects)\/[A-Za-z0-9._\-/() ]+\.(?:jpg|jpeg|png|gif|webp|svg|mp4|webm|pdf|html|mp3))/gi;
+const assetPattern =
+  /(?:\.\/|\/)?((?:images|videos|profiles|projects)\/[A-Za-z0-9._\-/() ]+\.(?:jpg|jpeg|png|gif|webp|svg|mp4|webm|pdf|html|mp3))/gi;
 
 const refs = new Map();
 
@@ -89,6 +118,7 @@ if (fs.existsSync(activitiesPath)) {
   }
 }
 
+const gitIndex = loadGitTrackedPublicSet();
 let missingCount = 0;
 let checkedCount = 0;
 
@@ -96,16 +126,36 @@ for (const [assetPath, callers] of [...refs.entries()].sort()) {
   // Ignore template strings with ${...}
   if (assetPath.includes('$')) continue;
   checkedCount++;
-  const res = existsCaseSensitive(publicDir, assetPath);
-  if (!res.ok) {
+
+  const diskRes = existsCaseSensitive(publicDir, assetPath);
+  if (!diskRes.ok) {
     missingCount++;
-    console.error(`[FAIL] ${assetPath} -> ${res.reason}`);
+    console.error(`[FAIL] ${assetPath} -> ${diskRes.reason}`);
     console.error(`       Referenced in: ${[...callers].join(', ')}`);
+    continue;
+  }
+
+  if (gitIndex) {
+    const gitPath = `public/${assetPath.replace(/^\.\//, '').replace(/^\//, '')}`;
+    if (!gitIndex.exact.has(gitPath)) {
+      const ciGitMatch = gitIndex.byLower.get(gitPath.toLowerCase());
+      missingCount++;
+      if (ciGitMatch) {
+        console.error(
+          `[FAIL] ${assetPath} -> Git index case mismatch: referenced "${gitPath}" but git tracks "${ciGitMatch}"`
+        );
+      } else {
+        console.error(
+          `[FAIL] ${assetPath} -> Not tracked in git index ("${gitPath}")`
+        );
+      }
+      console.error(`       Referenced in: ${[...callers].join(', ')}`);
+    }
   }
 }
 
 console.log(
-  `verify-assets: checked ${checkedCount} unique asset path(s), ${missingCount} issue(s) found.`
+  `verify-assets: checked ${checkedCount} unique asset path(s) (disk${gitIndex ? ' + git index' : ''}), ${missingCount} issue(s) found.`
 );
 
 if (missingCount > 0) {
