@@ -1,39 +1,39 @@
 # Wuu's World — Personal Website (`TigerWuu`)
 
-個人作品集與興趣網站，收錄機器人與控制專案、大學活動相簿、桌球賽事／球拍紀錄與精選學習資源。
+Personal portfolio and hobby website showcasing robotics and control projects, college activities, table tennis events and equipment history, and curated academic resources.
 
-> 版本更新紀錄請參考 [CHANGELOG.md](./CHANGELOG.md)（目前版本：**`v2.0`**；舊版靜態網站標籤：**`v1.0`**）。
-
----
-
-## 一、技術棧（Tech Stack）
-
-- **前端框架**：React 18 + Vite 5
-- **路由管理**：React Router 6（`HashRouter`，完整相容 GitHub Pages 並支援舊 `.html` 網址自動轉址）
-- **介面與排版**：Bootstrap 5.3 + Modern CSS3（CSS Variables、Grid / Flexbox、毛玻璃效果、`clamp()` 流體字級）
-- **互動動畫**：Framer Motion
-- **圖示與字體**：Font Awesome 6 Free（本地 CSS Webfont）+ Google Fonts（`Bebas Neue`、`Kdam Thmor Pro`、`Smooch`、`Inter`）
-- **部署方式**：GitHub Actions（`.github/workflows/deploy.yml`）→ GitHub Pages
+> See [CHANGELOG.md](./CHANGELOG.md) for version history (current version: **`v2.0`**; legacy static website tag: **`v1.0`**).
 
 ---
 
-## 二、專案結構（三層分離，維護超簡單）
+## Tech Stack
+
+- **Framework**: React 18 + Vite 5
+- **Routing**: React Router 6 (`HashRouter`, GitHub Pages compatible with automatic legacy `.html` redirects)
+- **Styling**: Bootstrap 5.3 + Modern CSS3 (CSS custom properties, Grid/Flexbox, glassmorphism, fluid `clamp()` typography)
+- **Animation**: Framer Motion
+- **Icons & Fonts**: Font Awesome 6 Free (local CSS webfont bundle) + Google Fonts (`Bebas Neue`, `Kdam Thmor Pro`, `Smooch`, `Inter`)
+- **Deployment**: GitHub Actions (`.github/workflows/deploy.yml`) → GitHub Pages
+
+---
+
+## Project Structure (3-Layer Separation)
 
 ```text
-├── .github/workflows/deploy.yml   # GitHub Pages 自動編譯與部署設定
-├── public/                        # 純靜態檔案（會原封不動複製到 dist/）
-│   ├── images/                    # 圖片與 GIF
-│   ├── videos/                    # 影片
-│   ├── profiles/                  # CV 與 Resume PDF
-│   └── projects/                  # 專案 PDF 與獨立小遊戲 tic-tac-toe/
+├── .github/workflows/deploy.yml   # GitHub Pages automated build & deploy workflow
+├── public/                        # Static assets copied verbatim into dist/
+│   ├── images/                    # Photos and GIFs
+│   ├── videos/                    # Video files
+│   ├── profiles/                  # CV and Resume PDFs
+│   └── projects/                  # Project PDFs and standalone tic-tac-toe/ game
 ├── src/
-│   ├── data/                      # 【第 1 層：資料】所有文字、圖片路徑、連結都在這裡
-│   │   ├── profile.js             # 個人資料、學歷、技能標籤、社群連結
-│   │   ├── projects.js            # 8 個階段、22 個專案
-│   │   ├── activities.js          # 7 個活動相簿與影片清單
-│   │   ├── tableTennis.js         # 桌球器材時期、賽事紀錄與精選影片
-│   │   └── academic.js            # 學術與學習資源連結
-│   ├── pages/                     # 【第 2 層：版面結構】決定文字擺在哪裡與頁面互動
+│   ├── data/                      # Layer 1: Content (text, image paths, links)
+│   │   ├── profile.js             # Bio, education, skill badges, social links
+│   │   ├── projects.js            # 8 stages, 22 projects
+│   │   ├── activities.js          # 7 activity albums and video lists
+│   │   ├── tableTennis.js         # Equipment eras, tournament records, videos
+│   │   └── academic.js            # Curated academic/learning resources
+│   ├── pages/                     # Layer 2: Layout templates & page interactions
 │   │   ├── HomePage.jsx
 │   │   ├── AboutPage.jsx
 │   │   ├── ProjectsPage.jsx
@@ -42,64 +42,64 @@
 │   │   ├── HobbiesTTPage.jsx
 │   │   ├── HobbiesAcaPage.jsx
 │   │   └── ContactPage.jsx
-│   ├── components/                # 共用 UI 元件（Navbar、Masthead、Footer、Search、Lightbox 等）
-│   ├── styles/global.css          # 【第 3 層：樣式】顏色、字體、欄寬比例、RWD 斷點
-│   ├── App.jsx                    # 路由與全域版面
-│   └── main.jsx                   # React 進入點
+│   ├── components/                # Shared UI components (Navbar, Masthead, Footer, Search, Lightbox, etc.)
+│   ├── styles/global.css          # Layer 3: Theme tokens, colors, column ratios, responsive breakpoints
+│   ├── App.jsx                    # Router and global shell
+│   └── main.jsx                   # React entry point
 ├── tooling/
-│   ├── verify-assets.mjs          # 大小寫敏感資源檢查腳本
-│   └── postbuild.mjs              # 產生 dist/.nojekyll 與舊網址轉址 HTML
-├── CHANGELOG.md                   # 版本更新紀錄
-├── index.html                     # Vite SPA 入口
-├── vite.config.js                 # Vite 設定（base: './'）
+│   ├── verify-assets.mjs          # Case-sensitive static asset checker
+│   └── postbuild.mjs              # Generates dist/.nojekyll and legacy HTML redirect pages
+├── CHANGELOG.md                   # Version release notes
+├── index.html                     # Vite SPA entry
+├── vite.config.js                 # Vite config (base: './')
 └── package.json
 ```
 
 ---
 
-## 三、本機預覽與指令說明
+## Local Development
 
-> **注意**：改用 React + Vite 後，瀏覽器無法直接讀取根目錄的 `.jsx` 檔案，因此**請改用 `npm run dev` 取代 VS Code 的 Go Live 插件**（功能完全一樣，存檔畫面就會即時更新）。
-> 若在 Windows PowerShell 遇到 `.ps1` 執行權限限制，請改用 **`npm.cmd`**。
+> **Note**: Because the project now uses React + Vite, browsers cannot directly execute `.jsx` files from the project root. Please use **`npm run dev`** instead of VS Code's Go Live extension — it provides the same live-reload preview whenever you save changes.
+> On Windows PowerShell, if `.ps1` script execution is restricted, use **`npm.cmd`** instead of `npm`.
 
 ```powershell
-# 1. 安裝套件（首次使用或拉下新套件時）
+# 1. Install dependencies (first time or after pulling dependency updates)
 npm.cmd install
 
-# 2. 啟動本機開發預覽伺服器（React 版 Go Live，存檔即熱更新）
+# 2. Start local dev server with hot reload (React equivalent of Go Live)
 npm.cmd run dev
 
-# 3. 檢查所有圖片/影片/PDF 路徑是否存在且大小寫完全正確
+# 3. Verify all referenced images, videos, and PDFs exist with exact case-sensitivity
 npm.cmd run verify
 
-# 4. 打包正式版靜態網站至 dist/
+# 4. Build production static bundle into dist/
 npm.cmd run build
 
-# 5. 在本機預覽 dist/ 正式打包結果
+# 5. Preview the production dist/ bundle locally
 npm.cmd run preview
 ```
 
 ---
 
-## 四、如何新增或修改內容？
+## How to Add or Update Content
 
-所有內容都整理在 `src/data/`，不需要再複製貼上一整段 HTML `<div>`：
+All content lives under `src/data/` — no need to copy/paste large HTML `<div>` blocks:
 
-- **新增桌球賽事或器材**：編輯 `src/data/tableTennis.js`（照片放在 `public/images/hobbies/TT/`）。最上方的總場次、總勝敗、生涯勝率 % 與篩選年份按鈕都會**自動更新**。
-- **新增專案**：編輯 `src/data/projects.js`，在對應階段的 `projects` 陣列加上一筆資料。
-- **新增活動相簿**：將照片／影片放入 `public/images/activities/<資料夾>/`，並在 `src/data/activities.js` 新增項目。
-- **更新 CV / Resume PDF**：將新版 PDF 放入 `public/profiles/`，並更新 `src/data/profile.js` 內的 `documents` 路徑。
-- **新增學術資源**：編輯 `src/data/academic.js`。
+- **Add a Table Tennis tournament or equipment setup**: Edit `src/data/tableTennis.js` (place images in `public/images/hobbies/TT/`). Total tournaments, W–L record, career win rate %, and year filter buttons update automatically.
+- **Add a Project**: Edit `src/data/projects.js` and append an entry to the corresponding stage's `projects` array.
+- **Add an Activity album**: Place media files in `public/images/activities/<folder>/` and add an entry in `src/data/activities.js`.
+- **Update CV / Resume PDF**: Place the new PDF in `public/profiles/` and update `documents` in `src/data/profile.js`.
+- **Add an Academic resource**: Edit `src/data/academic.js`.
 
-> **想調整頁面版型或確認欄位顯示位置**：直接到對應的 `src/pages/*.jsx` 搜尋欄位名稱（例如 `ev.title`），或在網頁按 **右鍵 → 檢查 (Inspect)** 查看 class 名稱後到 `src/styles/global.css` 調整樣式。
+> **To adjust layout or check where a field renders**: Search for the field name (e.g., `ev.title`) inside the corresponding `src/pages/*.jsx` file, or right-click an element in the browser → **Inspect** to find its CSS class in `src/styles/global.css`.
 
 ---
 
-## 五、合併回 `main` 與 GitHub Pages 自動部署設定
+## Merging to `main` & GitHub Pages Deployment
 
-由於 GitHub Pages 只能直接顯示純 HTML/CSS/JS，無法直接解讀 React 的 `.jsx` 原始碼，因此需要透過 **GitHub Actions** 在每次 `git push` 到 `main` 時自動於雲端執行 `npm run build` 並發布 `dist/` 結果。
+GitHub Pages only serves static HTML/CSS/JS and cannot compile React `.jsx` files natively. **GitHub Actions** handles this automatically in the cloud whenever you push to `main`: it installs dependencies, verifies asset paths, builds `dist/`, and publishes the result to GitHub Pages.
 
-### 1. 合併並推送至 GitHub（含版本標籤）
+### 1. Merge and push (including version tags)
 
 ```powershell
 git checkout main
@@ -108,33 +108,33 @@ git push origin main
 git push origin --tags
 ```
 
-### 2. 在 GitHub 啟用 Actions 部署（只需設定一次）
+### 2. Enable GitHub Actions in repository settings (one-time setup)
 
-1. 打開 GitHub Repo 頁面，進入 **Settings → Pages**。
-2. 在 **Build and deployment → Source** 下拉選單中，將原本的 `Deploy from a branch` 改選為 **`GitHub Actions`**。
-3. 之後只要 `push` 到 `main`（或至 **Actions** 分頁手動觸發 `Deploy to GitHub Pages`），GitHub 就會自動完成 **資產檢查 → 編譯 → 部署**。
+1. Open the repository on GitHub and go to **Settings → Pages**.
+2. Under **Build and deployment → Source**, change `Deploy from a branch` to **`GitHub Actions`**.
+3. Every future push to `main` (or manual run under the **Actions** tab) will automatically verify, build, and deploy the site.
 
-舊版書籤連結（如 `/about.html`、`/projects.html`、`/activities.html`、`/hobbies.html`、`/hobbies_TT.html`、`/hobbies_Aca.html`、`/contact.html`）仍會自動導向對應的新版 SPA 路由；獨立小遊戲仍保留於 `projects/tic-tac-toe/dst/index.html`。
+Legacy bookmarks (`/about.html`, `/projects.html`, `/activities.html`, `/hobbies.html`, `/hobbies_TT.html`, `/hobbies_Aca.html`, `/contact.html`) automatically redirect to their matching SPA routes. The standalone Tic-Tac-Toe game remains accessible at `projects/tic-tac-toe/dst/index.html`.
 
 ---
 
-## 六、版本標籤（Git Tags）
+## Version Tags
 
-本 repo 使用 Git Tag 保留重要版本快照：
+Git tags preserve permanent snapshots of major releases:
 
-- **`v1.0`**：舊版 HTML + Bootstrap 4 靜態網站（`aa396b4`）
-- **`v2.0`**：新版 Vite + React 現代化 SPA 網站
+- **`v1.0`**: Legacy HTML + Bootstrap 4 static website (`aa396b4`)
+- **`v2.0`**: Modernized Vite + React SPA website
 
 ```powershell
-# 查看所有版本標籤
+# List all tags
 git tag -n
 
-# 暫時切回舊版 v1.0 檢視
+# Temporarily inspect the legacy v1.0 site
 git checkout v1.0
 
-# 切回 main（或新版分支）
+# Switch back to main
 git checkout main
 
-# 若想從舊版 v1.0 另外拉一條分支修改
+# Create a new branch starting from v1.0
 git checkout -b legacy-v1 v1.0
 ```
